@@ -1,9 +1,6 @@
-// admin-administrar.js - seção "Administrar tudo", parte 3 (listar + cadastrar + editar + fotos + liberação)
+// admin-administrar.js - Administrar tudo: lista, novo imóvel e editar (as fotos ficam em admin-fotos.js)
 (function () {
   "use strict";
-
-  var BUCKET = "fotos-imoveis";
-  var MAX_LADO = 1600;
 
   var CSS =
     ".adm-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}" +
@@ -33,20 +30,7 @@
     ".adm-campo textarea{min-height:110px;resize:vertical}" +
     ".adm-campo input:disabled,.adm-campo select:disabled{background:#F1F4F8;color:#5b6b7f}" +
     ".adm-ajuda{font-size:12px;color:#5b6b7f;margin-top:4px}" +
-    ".adm-botoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}" +
-    ".adm-fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}" +
-    ".adm-slot{background:#F1F4F8;border-radius:10px;padding:10px}" +
-    ".adm-slot-titulo{font-weight:600;color:#14263D;margin-bottom:8px;font-size:14px}" +
-    ".adm-miniatura{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#dfe5ee;margin-bottom:8px}" +
-    ".adm-sem-foto{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:8px;background:#e6ebf2;color:#5b6b7f;font-size:14px;margin-bottom:8px}" +
-    ".adm-slot .botao{width:100%;margin-bottom:6px}" +
-    ".adm-liberar{background:#fff;border:1px solid #dfe5ee;border-left:4px solid #D4A84B;border-radius:10px;padding:14px;margin-top:6px}" +
-    ".adm-liberar p{margin:0 0 10px;font-size:14px;color:#44546a}" +
-    ".adm-check{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#14263D;margin-bottom:12px}" +
-    ".adm-check input{margin-top:3px;width:18px;height:18px;flex:none}" +
-    ".adm-msg{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}" +
-    ".adm-msg.ok{background:#e3f4e8;color:#1d6b35}" +
-    ".adm-msg.ruim{background:#fde5e5;color:#9b1c1c}";
+    ".adm-botoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}";
 
   var alvo = null;
   var dados = { imobiliarias: [], imoveis: [], fotosPorImovel: {} };
@@ -54,7 +38,7 @@
   var carregando = false;
   var salvando = false;
   var avisoLista = "";
-  var painel = null; // tela de fotos: { imovel, fotos, msg, ocupado, confirmando }
+  var scriptFotos = null;
 
   function db() {
     return window.clienteSupabase;
@@ -131,9 +115,51 @@
     return linha;
   }
 
-  /* ---------------------------------------------------------------
-     LISTA
-  --------------------------------------------------------------- */
+  // Ferramentas que o arquivo admin-fotos.js usa
+  var api = {
+    alvo: function () {
+      return alvo;
+    },
+    db: db,
+    criar: criar,
+    botao: botao,
+    selosDoImovel: selosDoImovel,
+    rotuloStatus: rotuloStatus,
+    estaNaVitrine: estaNaVitrine,
+    voltar: function () {
+      carregar();
+    }
+  };
+
+  function carregarFotos(ok, falhou) {
+    if (window.admFotos) return ok();
+    if (!scriptFotos) {
+      scriptFotos = document.createElement("script");
+      scriptFotos.src = "admin-fotos.js?v=1";
+      document.head.appendChild(scriptFotos);
+    }
+    scriptFotos.addEventListener("load", function () {
+      if (window.admFotos) ok();
+      else falhou();
+    });
+    scriptFotos.addEventListener("error", function () {
+      scriptFotos = null;
+      falhou();
+    });
+  }
+
+  function abrirFotos(imovel) {
+    alvo.textContent = "Abrindo fotos...";
+    carregarFotos(
+      function () {
+        window.admFotos.abrir(imovel, api);
+      },
+      function () {
+        alvo.textContent = "Não foi possível abrir as fotos. O arquivo admin-fotos.js já foi salvo no GitHub? ";
+        alvo.appendChild(botao("Voltar à lista", "botao botao-secundario", carregar));
+      }
+    );
+  }
 
   function cartaoImovel(imovel) {
     var item = criar("div", "adm-item");
@@ -163,9 +189,7 @@
   }
 
   function desenhar() {
-    painel = null;
     alvo.textContent = "";
-
     var imobs = dados.imobiliarias;
     var imoveis = dados.imoveis;
 
@@ -173,8 +197,6 @@
       alvo.appendChild(criar("div", "adm-aviso", avisoLista));
       avisoLista = "";
     }
-
-    var visiveis = imoveis.filter(estaNaVitrine).length;
 
     var topo = criar("div", "adm-topo");
     var select = criar("select", "adm-filtro");
@@ -206,7 +228,7 @@
     var resumo = criar("div", "adm-resumo");
     resumo.appendChild(caixa(imobs.length, " imobiliárias"));
     resumo.appendChild(caixa(imoveis.length, " imóveis"));
-    resumo.appendChild(caixa(visiveis, " na vitrine"));
+    resumo.appendChild(caixa(imoveis.filter(estaNaVitrine).length, " na vitrine"));
     alvo.appendChild(resumo);
 
     var lista = imobs.filter(function (im) {
@@ -220,36 +242,4 @@
 
     lista.forEach(function (im) {
       var grupo = criar("div", "adm-grupo");
-      var titulo = criar("h3", null, im.nome + " ");
-      titulo.appendChild(
-        criar("small", null, "(" + im.slug + (im.ativo ? "" : " · inativa") + ")")
-      );
-      grupo.appendChild(titulo);
-
-      var dela = imoveis.filter(function (i) {
-        return i.imobiliaria_id === im.id;
-      });
-      if (!dela.length) {
-        grupo.appendChild(criar("p", "adm-vazio", "Nenhum imóvel cadastrado."));
-      } else {
-        dela.forEach(function (i) {
-          grupo.appendChild(cartaoImovel(i));
-        });
-      }
-      alvo.appendChild(grupo);
-    });
-  }
-
-  /* ---------------------------------------------------------------
-     FORMULÁRIO (novo / editar)
-  --------------------------------------------------------------- */
-
-  function campo(rotulo, elemento, ajuda) {
-    var div = criar("div", "adm-campo");
-    var label = criar("label", null, rotulo);
-    var id = "adm-" + Math.random().toString(36).slice(2, 8);
-    elemento.id = id;
-    label.setAttribute("for", id);
-    div.appendChild(label);
-    div.appendChild(elemento);
-    if (ajuda) div.appendChild(criar("div", "adm-ajuda",
+      var tit
