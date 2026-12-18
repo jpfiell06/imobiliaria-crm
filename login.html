@@ -1,1 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar | Área do corretor</title>
+  <meta name="theme-color" content="#14263D">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .login-caixa {
+      max-width: 400px;
+      margin: 32px auto;
+      background: var(--branco);
+      border-radius: var(--raio);
+      box-shadow: 0 2px 8px rgba(20, 38, 61, 0.08);
+      padding: 24px;
+    }
+    .login-caixa h2 {
+      margin: 0 0 4px;
+      color: var(--azul);
+    }
+    .login-caixa p {
+      margin: 0 0 16px;
+      color: var(--texto-suave);
+      font-size: 0.9rem;
+    }
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .login-form label {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .login-form .botao {
+      margin-top: 8px;
+      width: 100%;
+    }
+    .login-voltar {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      color: var(--azul);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="pagina-login">
 
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <h1 class="topo-titulo">Área do corretor</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="login-caixa">
+      <h2>Entrar</h2>
+      <p>Use o e-mail e a senha que a nossa equipe enviou para você.</p>
+
+      <form id="form-login" class="login-form">
+        <label for="login-email">E-mail</label>
+        <input type="email" id="login-email" required autocomplete="email" inputmode="email">
+
+        <label for="login-senha">Senha</label>
+        <input type="password" id="login-senha" required autocomplete="current-password">
+
+        <p id="login-mensagem" class="modal-mensagem" role="status"></p>
+
+        <button type="submit" id="login-botao" class="botao botao-principal">Entrar</button>
+      </form>
+
+      <a href="index.html" class="login-voltar">Voltar para a vitrine</a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
