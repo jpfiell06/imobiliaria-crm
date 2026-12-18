@@ -1,96 +1,128 @@
-// Painel da equipe: exige login, confere se a conta é de administrador,
-// mostra a boas-vindas pelo nome e controla o menu.
-// As seções (administrar, chat e resultados) serão preenchidas em arquivos próprios.
-
+// admin.js - painel da equipe
 (function () {
   "use strict";
 
-  const supa = window.clienteSupabase;
-  const auth = window.autenticacao;
+  var SECOES = ["administrar", "chat", "resultados"];
 
-  const elBoasVindas = document.getElementById("admin-boasvindas");
-  const elMenu = document.getElementById("admin-menu");
-  const elMensagem = document.getElementById("admin-mensagem");
+  var mensagem = document.getElementById("admin-mensagem");
+  var titulo = document.getElementById("admin-boasvindas");
+  var cartoes = document.querySelectorAll("[data-secao]");
+  var botoesVoltar = document.querySelectorAll("[data-voltar]");
+  var menu = cartoes.length ? cartoes[0].parentElement : null;
 
-  const SECOES = ["administrar", "chat", "resultados"];
+  function avisar(texto) {
+    if (!mensagem) return;
+    mensagem.textContent = texto || "";
+    mensagem.hidden = !texto;
+  }
 
-  // Dados do administrador logado (outras partes do painel vão usar)
-  window.adminAtual = null;
+  function mostrar(el) {
+    if (!el) return;
+    el.hidden = false;
+    el.style.display = "block";
+  }
 
-  function mostrarMensagem(texto) {
-    elMensagem.textContent = texto;
-    elMensagem.hidden = !texto;
+  function esconder(el) {
+    if (!el) return;
+    el.hidden = true;
+    el.style.display = "none";
   }
 
   function mostrarMenu() {
-    SECOES.forEach(function (s) {
-      document.getElementById("secao-" + s).hidden = true;
+    SECOES.forEach(function (nome) {
+      esconder(document.getElementById("secao-" + nome));
     });
-    elMenu.hidden = false;
+    if (menu) {
+      menu.hidden = false;
+      menu.style.display = "";
+    }
     window.scrollTo(0, 0);
   }
 
   function abrirSecao(nome) {
-    elMenu.hidden = true;
-    SECOES.forEach(function (s) {
-      document.getElementById("secao-" + s).hidden = s !== nome;
+    var secao = document.getElementById("secao-" + nome);
+    if (!secao) return;
+    if (menu) esconder(menu);
+    SECOES.forEach(function (outra) {
+      if (outra !== nome) esconder(document.getElementById("secao-" + outra));
     });
+    mostrar(secao);
     window.scrollTo(0, 0);
-    // Avisa a seção que ela foi aberta (os próximos arquivos escutam isto)
-    document.dispatchEvent(new CustomEvent("secao-aberta", { detail: nome }));
+    document.dispatchEvent(
+      new CustomEvent("secao-aberta", { detail: nome, bubbles: true })
+    );
   }
 
-  // Cliques no menu
-  elMenu.addEventListener("click", function (evento) {
-    const botao = evento.target.closest("[data-secao]");
-    if (!botao) return;
-    const secao = botao.dataset.secao;
-    if (secao === "sair") {
-      auth.sair();
-    } else {
-      abrirSecao(secao);
-    }
-  });
+  function saudacaoDoHorario() {
+    var hora = new Date().getHours();
+    if (hora >= 5 && hora < 12) return "Bom dia";
+    if (hora >= 12 && hora < 18) return "Boa tarde";
+    return "Boa noite";
+  }
 
-  // Botões "Voltar ao menu"
-  document.querySelectorAll("[data-voltar]").forEach(function (botao) {
-    botao.addEventListener("click", mostrarMenu);
-  });
+  function primeiroNome(nomeCompleto) {
+    var texto = String(nomeCompleto || "").trim();
+    return texto ? texto.split(/\s+/)[0] : "";
+  }
+
+  function mostrarBoasVindas(nomeCompleto) {
+    if (!titulo) return;
+    var nome = primeiroNome(nomeCompleto);
+    titulo.textContent = saudacaoDoHorario() + (nome ? ", " + nome : "");
+    titulo.classList.remove("entrou");
+    setTimeout(function () {
+      titulo.classList.add("entrou");
+    }, 80);
+  }
+
+  async function sair() {
+    try {
+      await window.autenticacao.sair();
+    } catch (erro) {
+      console.error(erro);
+    }
+    window.location.href = "login.html";
+  }
 
   async function iniciar() {
-    if (!supa || !auth) {
-      elBoasVindas.textContent = "Erro ao conectar";
-      mostrarMensagem("Recarregue a página.");
-      return;
+    try {
+      var sessao = await window.autenticacao.exigirLogin();
+      if (!sessao) return;
+      var usuario = sessao.user ? sessao.user : sessao;
+
+      var resposta = await window.clienteSupabase
+        .from("administradores")
+        .select("id, nome")
+        .eq("id", usuario.id)
+        .maybeSingle();
+
+      if (resposta.error || !resposta.data) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      window.adminAtual = { id: resposta.data.id, nome: resposta.data.nome };
+      mostrarBoasVindas(resposta.data.nome);
+      mostrarMenu();
+
+      cartoes.forEach(function (cartao) {
+        cartao.addEventListener("click", function () {
+          var nome = cartao.getAttribute("data-secao");
+          if (nome === "sair") {
+            sair();
+          } else {
+            abrirSecao(nome);
+          }
+        });
+      });
+
+      botoesVoltar.forEach(function (botao) {
+        botao.addEventListener("click", mostrarMenu);
+      });
+    } catch (erro) {
+      console.error(erro);
+      avisar("Não foi possível carregar o painel. Tente atualizar a página.");
     }
-
-    const sessao = await auth.exigirLogin();
-    if (!sessao) return;
-
-    // Confere se a conta é de administrador (o banco só devolve a própria linha de quem é admin)
-    const resp = await supa
-      .from("administradores")
-      .select("id, nome")
-      .eq("id", sessao.user.id)
-      .maybeSingle();
-
-    if (resp.error) {
-      console.error(resp.error);
-      elBoasVindas.textContent = "Erro ao carregar";
-      mostrarMensagem("Não foi possível carregar o painel agora.");
-      elMenu.hidden = true;
-      return;
-    }
-
-    if (!resp.data) {
-      // Não é administrador: volta para o login
-      window.location.replace("login.html");
-      return;
-    }
-
-    window.adminAtual = resp.data;
-    elBoasVindas.textContent = "Bem-vindo, " + resp.data.nome;
-    document.title = "Equipe | " + resp.data.nome;
   }
 
   iniciar();
