@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vitrine de Imóveis</title>
+  <meta name="description" content="Confira os imóveis disponíveis e demonstre seu interesse.">
+  <meta name="theme-color" content="#14263D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-vitrine">
+
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <h1 id="nome-imobiliaria" class="topo-titulo">Vitrine de Imóveis</h1>
+      <nav>
+        <a href="index.html" class="topo-link">Início</a>
+        <a href="login.html" class="topo-link" style="margin-left:12px;">Área do corretor</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filtros" aria-label="Filtros de busca">
+      <input type="search" id="filtro-busca" placeholder="Buscar por bairro ou cidade" aria-label="Buscar por bairro ou cidade">
+      <select id="filtro-tipo" aria-label="Tipo de negócio">
+        <option value="">Venda e aluguel</option>
+        <option value="venda">Venda</option>
+        <option value="aluguel">Aluguel</option>
+      </select>
+    </section>
+
+    <p id="mensagem-estado" class="mensagem-estado">Carregando imóveis...</p>
+
+    <section id="lista-imoveis" class="grade-imoveis" aria-live="polite"></section>
+  </main>
+
+  <!-- Janela "Tenho interesse" -->
+  <dialog id="modal-interesse" class="modal">
+    <form id="form-interesse" class="modal-form">
+      <h2>Tenho interesse</h2>
+      <p id="modal-imovel-titulo" class="modal-subtitulo"></p>
+
+      <input type="hidden" id="interesse-imovel-id">
+
+      <label for="interesse-nome">Seu nome</label>
+      <input type="text" id="interesse-nome" required autocomplete="name">
+
+      <label for="interesse-whatsapp">Seu WhatsApp (com DDD)</label>
+      <input type="tel" id="interesse-whatsapp" required inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000">
+
+      <label class="modal-consentimento">
+        <input type="checkbox" id="interesse-consentimento" required>
+        Autorizo a imobiliária a entrar em contato comigo pelo WhatsApp sobre este imóvel.
+      </label>
+
+      <p id="interesse-mensagem" class="modal-mensagem" role="status"></p>
+
+      <div class="modal-botoes">
+        <button type="button" id="interesse-cancelar" class="botao botao-secundario">Cancelar</button>
+        <button type="submit" class="botao botao-principal">Enviar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>&copy; <span id="ano-atual"></span> Vitrine de Imóveis. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("ano-atual").textContent = new Date().getFullYear();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+  <script src="supabase.js"></script>
+  <script src="vitrine.js"></script>
+</body>
+</html>
