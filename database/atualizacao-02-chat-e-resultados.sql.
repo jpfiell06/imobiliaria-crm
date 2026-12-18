@@ -1,0 +1,46 @@
+-- =====================================================
+-- Atualização 02: chat de administradores + leitura de contatos pela equipe
+-- Rodar uma vez no Supabase: SQL Editor > New query
+-- =====================================================
+
+-- ---------- EQUIPE LÊ OS CONTATOS (para a tela de resultados) ----------
+create policy "contatos_admin_le"
+on public.contatos for select
+to authenticated
+using (public.sou_admin());
+
+-- ---------- EQUIPE VÊ OS NOMES DOS ADMINISTRADORES (para o chat) ----------
+create policy "admin_ve_todos"
+on public.administradores for select
+to authenticated
+using (public.sou_admin());
+
+-- ---------- CHAT DE ADMINISTRADORES ----------
+create table public.mensagens_admin (
+  id uuid primary key default gen_random_uuid(),
+  autor_id uuid not null references public.administradores (id) on delete cascade,
+  texto text not null check (char_length(texto) between 1 and 1000),
+  criado_em timestamptz not null default now()
+);
+
+create index idx_mensagens_admin_data on public.mensagens_admin (criado_em);
+
+revoke all on public.mensagens_admin from anon, authenticated;
+grant select, insert on public.mensagens_admin to authenticated;
+
+alter table public.mensagens_admin enable row level security;
+
+-- Só administradores leem
+create policy "chat_admin_le"
+on public.mensagens_admin for select
+to authenticated
+using (public.sou_admin());
+
+-- Só administradores escrevem, e só em nome de si mesmos
+create policy "chat_admin_escreve"
+on public.mensagens_admin for insert
+to authenticated
+with check (public.sou_admin() and autor_id = auth.uid());
+
+-- Mensagens chegam quase em tempo real (respeita as regras acima)
+alter publication supabase_realtime add table public.mensagens_admin;
