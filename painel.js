@@ -263,7 +263,7 @@
     document.title = (imob ? imob.nome : "Painel") + " | Painel";
 
     if (imob) {
-      const base = new URL("index.html", window.location.href).href;
+      const base = new URL("vitrine.html", window.location.href).href;
       elLink.value = base + "?i=" + imob.slug;
     }
 
