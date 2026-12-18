@@ -1,11 +1,13 @@
 // Vitrine pública: carrega os imóveis, mostra o carrossel (até 3 fotos),
 // filtra e salva o "Tenho interesse".
-// Link de exemplo: index.html?i=nome-da-imobiliaria&origem=instagram
+// Link de exemplo: vitrine.html?i=nome-da-imobiliaria&origem=instagram
+// Sem "?i=", abre a imobiliária padrão (por enquanto, só a JS).
 
 (function () {
   "use strict";
 
   const supa = window.clienteSupabase;
+  const SLUG_PADRAO = "imobiliaria-js";
 
   // ----- Elementos da página -----
   const elTitulo = document.getElementById("nome-imobiliaria");
@@ -25,7 +27,7 @@
 
   // ----- Dados do link -----
   const params = new URLSearchParams(window.location.search);
-  const slug = (params.get("i") || "").trim().toLowerCase();
+  const slug = (params.get("i") || SLUG_PADRAO).trim().toLowerCase();
   const origem =
     (params.get("origem") || "direto")
       .trim()
@@ -54,6 +56,8 @@
       display: flex; justify-content: center; gap: 6px; pointer-events: none; }
     .ponto { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.7); }
     .ponto.ativo { background: var(--dourado); }
+    .cartao-dono { font-size: 0.8rem; color: var(--texto-suave); margin-top: 2px; }
+    .cartao-dono strong { color: var(--azul); }
   `;
   document.head.appendChild(estilo);
 
@@ -184,6 +188,7 @@
             <div class="cartao-corpo">
               <span class="etiqueta">${imovel.tipo_negocio === "aluguel" ? "Aluguel" : "Venda"}</span>
               <h3>${escapar(imovel.titulo)}</h3>
+              <div class="cartao-dono">Anunciado por <strong>${escapar(imobiliaria.nome)}</strong></div>
               <div class="cartao-preco">${escapar(formatarPreco(imovel))}</div>
               ${local ? `<div class="cartao-local">${escapar(local)}</div>` : ""}
               ${imovel.descricao ? `<p class="cartao-descricao">${escapar(imovel.descricao)}</p>` : ""}
@@ -302,11 +307,6 @@
   async function iniciar() {
     if (!supa) {
       mostrarEstado("Erro ao conectar. Recarregue a página.");
-      return;
-    }
-
-    if (!slug) {
-      mostrarEstado("Link incompleto. Peça à imobiliária o link correto da vitrine.");
       return;
     }
 
