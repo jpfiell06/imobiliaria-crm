@@ -1,1 +1,309 @@
+/* ===== Cores da marca ===== */
+:root {
+  --azul: #14263D;
+  --branco: #FFFFFF;
+  --cinza: #F1F4F8;
+  --dourado: #D4A84B;
+  --texto: #1d2a3a;
+  --texto-suave: #5b6b7e;
+  --borda: #dde3ea;
+  --raio: 12px;
+}
 
+/* ===== Base ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--cinza);
+  line-height: 1.5;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ===== Topo ===== */
+.topo {
+  background: var(--azul);
+  color: var(--branco);
+  border-bottom: 4px solid var(--dourado);
+}
+
+.topo-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.topo-titulo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.topo-link {
+  color: var(--dourado);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.topo-link:hover {
+  text-decoration: underline;
+}
+
+/* ===== Filtros ===== */
+.filtros {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="tel"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+select,
+textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--texto);
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--dourado);
+  outline-offset: 1px;
+}
+
+.mensagem-estado {
+  text-align: center;
+  color: var(--texto-suave);
+  margin: 24px 0;
+}
+
+/* ===== Lista de imóveis ===== */
+.grade-imoveis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding-bottom: 32px;
+}
+
+.cartao-imovel {
+  background: var(--branco);
+  border-radius: var(--raio);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(20, 38, 61, 0.08);
+  display: flex;
+  flex-direction: column;
+}
+
+.cartao-foto {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  background: var(--cinza);
+  display: block;
+}
+
+.cartao-corpo {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.cartao-corpo h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--azul);
+}
+
+.etiqueta {
+  align-self: flex-start;
+  background: var(--dourado);
+  color: var(--azul);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.cartao-preco {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--azul);
+}
+
+.cartao-local {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.cartao-descricao {
+  font-size: 0.9rem;
+  color: var(--texto);
+  margin: 4px 0 8px;
+}
+
+/* ===== Botões ===== */
+.botao {
+  display: inline-block;
+  padding: 12px 18px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+
+.botao-principal {
+  background: var(--dourado);
+  color: var(--azul);
+}
+
+.botao-principal:hover {
+  filter: brightness(0.95);
+}
+
+.botao-secundario {
+  background: var(--branco);
+  color: var(--azul);
+  border: 1px solid var(--azul);
+}
+
+.cartao-corpo .botao {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* ===== Janela "Tenho interesse" ===== */
+.modal {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  border: none;
+  border-radius: var(--raio);
+  padding: 0;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal::backdrop {
+  background: rgba(20, 38, 61, 0.6);
+}
+
+.modal-form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-form h2 {
+  margin: 0;
+  color: var(--azul);
+}
+
+.modal-form label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.modal-subtitulo {
+  margin: 0 0 8px;
+  color: var(--texto-suave);
+}
+
+.modal-consentimento {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 400 !important;
+  font-size: 0.85rem !important;
+  margin-top: 8px;
+}
+
+.modal-consentimento input {
+  width: auto;
+  margin-top: 4px;
+}
+
+.modal-mensagem {
+  min-height: 1.2em;
+  margin: 4px 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.modal-mensagem.erro {
+  color: #b3261e;
+}
+
+.modal-mensagem.sucesso {
+  color: #1e7a3c;
+}
+
+.modal-botoes {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* ===== Rodapé ===== */
+.rodape {
+  background: var(--azul);
+  color: var(--branco);
+  text-align: center;
+  padding: 20px 0;
+  font-size: 0.85rem;
+}
+
+.rodape p {
+  margin: 0;
+}
+
+/* ===== Telas maiores ===== */
+@media (min-width: 640px) {
+  .filtros {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .grade-imoveis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .grade-imoveis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .topo-titulo {
+    font-size: 1.5rem;
+  }
+}
