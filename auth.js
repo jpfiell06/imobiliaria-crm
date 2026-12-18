@@ -1,11 +1,13 @@
-// Login do corretor com o Supabase.
-// Também guarda duas funções que o painel usa: exigirLogin e sair.
+// Login com o Supabase.
+// Administrador vai para admin.html. Corretor vai para painel.html.
+// Também guarda funções que as outras páginas usam: exigirLogin e sair.
 
 (function () {
   "use strict";
 
   const supa = window.clienteSupabase;
   const PAGINA_PAINEL = "painel.html";
+  const PAGINA_ADMIN = "admin.html";
   const PAGINA_LOGIN = "login.html";
 
   async function sessaoAtual() {
@@ -13,7 +15,7 @@
     return data.session;
   }
 
-  // O painel chama isto: se não houver login, volta para a tela de entrada.
+  // As páginas privadas chamam isto: se não houver login, volta para a entrada.
   async function exigirLogin() {
     const sessao = await sessaoAtual();
     if (!sessao) {
@@ -28,7 +30,22 @@
     window.location.replace(PAGINA_LOGIN);
   }
 
-  window.autenticacao = { sessaoAtual, exigirLogin, sair };
+  // Descobre para onde a pessoa deve ir: administrador ou corretor.
+  async function paginaDoUsuario(sessao) {
+    try {
+      const resp = await supa
+        .from("administradores")
+        .select("id")
+        .eq("id", sessao.user.id)
+        .maybeSingle();
+      if (!resp.error && resp.data) return PAGINA_ADMIN;
+    } catch (e) {
+      console.error(e);
+    }
+    return PAGINA_PAINEL;
+  }
+
+  window.autenticacao = { sessaoAtual, exigirLogin, sair, paginaDoUsuario };
 
   // ----- Tela de login (só roda na página login.html) -----
   const form = document.getElementById("form-login");
@@ -44,11 +61,13 @@
     elMsg.className = "modal-mensagem" + (tipo ? " " + tipo : "");
   }
 
-  // Se já estiver logado, vai direto para o painel.
+  // Se já estiver logado, vai direto para a página certa.
   // Para sair, use o botão "Sair" dentro do painel.
   if (supa) {
-    sessaoAtual().then(function (sessao) {
-      if (sessao) window.location.replace(PAGINA_PAINEL);
+    sessaoAtual().then(async function (sessao) {
+      if (sessao) {
+        window.location.replace(await paginaDoUsuario(sessao));
+      }
     });
   }
 
@@ -66,7 +85,7 @@
     elBotao.disabled = true;
     mostrarMensagem("Entrando...", "");
 
-    const { error } = await supa.auth.signInWithPassword({
+    const { data, error } = await supa.auth.signInWithPassword({
       email: email,
       password: senha,
     });
@@ -82,7 +101,7 @@
       return;
     }
 
-    mostrarMensagem("Login feito! Abrindo o painel...", "sucesso");
-    window.location.href = PAGINA_PAINEL;
+    mostrarMensagem("Login feito! Abrindo...", "sucesso");
+    window.location.href = await paginaDoUsuario(data.session);
   });
 })();
