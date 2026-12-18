@@ -1,1 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel | Área do corretor</title>
+  <meta name="theme-color" content="#14263D">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .topo-direita { display: flex; align-items: center; gap: 12px; }
+    .topo-usuario { font-size: 0.85rem; opacity: 0.85; }
+    .botao-sair {
+      background: transparent; color: var(--dourado);
+      border: 1px solid var(--dourado); border-radius: 8px;
+      padding: 6px 12px; font-size: 0.9rem; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+    }
 
+    .painel-bloco {
+      background: var(--branco); border-radius: var(--raio);
+      box-shadow: 0 2px 8px rgba(20, 38, 61, 0.08);
+      padding: 16px; margin: 16px 0;
+    }
+    .painel-bloco h2 { margin: 0 0 8px; font-size: 1rem; color: var(--azul); }
+
+    .link-linha { display: flex; flex-direction: column; gap: 8px; }
+    .link-ajuda { margin: 8px 0 0; font-size: 0.8rem; color: var(--texto-suave); }
+
+    .resumo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .resumo-item {
+      background: var(--branco); border-radius: var(--raio);
+      padding: 12px; text-align: center;
+      box-shadow: 0 2px 8px rgba(20, 38, 61, 0.08);
+      border-top: 3px solid var(--dourado);
+    }
+    .resumo-numero { display: block; font-size: 1.6rem; font-weight: 700; color: var(--azul); }
+    .resumo-rotulo { font-size: 0.8rem; color: var(--texto-suave); }
+
+    .lista-contatos { display: grid; gap: 12px; padding-bottom: 32px; }
+    .contato {
+      background: var(--branco); border-radius: var(--raio);
+      box-shadow: 0 2px 8px rgba(20, 38, 61, 0.08);
+      padding: 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .contato h3 { margin: 0; color: var(--azul); font-size: 1.05rem; }
+    .contato-info { font-size: 0.9rem; color: var(--texto-suave); }
+    .contato-acoes { display: grid; gap: 8px; margin-top: 8px; }
+    .contato-acoes .botao { width: 100%; }
+
+    @media (min-width: 640px) {
+      .link-linha { flex-direction: row; }
+      .resumo { grid-template-columns: repeat(5, 1fr); }
+      .lista-contatos { grid-template-columns: repeat(2, 1fr); }
+      .contato-acoes { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body class="pagina-painel">
+
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <h1 id="painel-imobiliaria" class="topo-titulo">Painel</h1>
+      <div class="topo-direita">
+        <span id="painel-usuario" class="topo-usuario"></span>
+        <button type="button" id="botao-sair" class="botao-sair">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="painel-bloco" aria-label="Link da vitrine">
+      <h2>Link da sua vitrine</h2>
+      <div class="link-linha">
+        <input type="text" id="link-vitrine" readonly aria-label="Link da vitrine">
+        <button type="button" id="botao-copiar" class="botao botao-secundario">Copiar link</button>
+      </div>
+      <p class="link-ajuda">Para saber de onde vêm os contatos, acrescente no fim do link: <strong>&amp;origem=instagram</strong> (ou facebook, stories, whatsapp).</p>
+    </section>
+
+    <section class="resumo" aria-label="Resumo dos contatos">
+      <div class="resumo-item"><span class="resumo-numero" id="resumo-total">0</span><span class="resumo-rotulo">Contatos</span></div>
+      <div class="resumo-item"><span class="resumo-numero" id="resumo-novo">0</span><span class="resumo-rotulo">Novos</span></div>
+      <div class="resumo-item"><span class="resumo-numero" id="resumo-visita_marcada">0</span><span class="resumo-rotulo">Visitas marcadas</span></div>
+      <div class="resumo-item"><span class="resumo-numero" id="resumo-negociacao">0</span><span class="resumo-rotulo">Em negociação</span></div>
+      <div class="resumo-item"><span class="resumo-numero" id="resumo-venda">0</span><span class="resumo-rotulo">Vendas</span></div>
+    </section>
+
+    <section class="filtros" aria-label="Filtros">
+      <select id="filtro-etapa" aria-label="Filtrar por etapa">
+        <option value="">Todas as etapas</option>
+        <option value="novo">Novo</option>
+        <option value="visita_marcada">Visita marcada</option>
+        <option value="negociacao">Negociação</option>
+        <option value="venda">Venda</option>
+      </select>
+      <select id="filtro-origem" aria-label="Filtrar por origem">
+        <option value="">Todas as origens</option>
+      </select>
+    </section>
+
+    <p id="painel-mensagem" class="mensagem-estado">Carregando contatos...</p>
+
+    <section id="lista-contatos" class="lista-contatos" aria-live="polite"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+  <script src="painel.js"></script>
+</body>
+</html>
