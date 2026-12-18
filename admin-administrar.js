@@ -1,6 +1,9 @@
-// admin-administrar.js - seção "Administrar tudo", parte 2 (listar + cadastrar + editar imóvel)
+// admin-administrar.js - seção "Administrar tudo", parte 3 (listar + cadastrar + editar + fotos + liberação)
 (function () {
   "use strict";
+
+  var BUCKET = "fotos-imoveis";
+  var MAX_LADO = 1600;
 
   var CSS =
     ".adm-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}" +
@@ -14,7 +17,7 @@
     ".adm-item{background:#fff;border:1px solid #dfe5ee;border-radius:10px;padding:12px;margin-bottom:8px}" +
     ".adm-item b{color:#14263D}" +
     ".adm-linha{font-size:14px;color:#44546a;margin-top:4px}" +
-    ".adm-acoes{margin-top:10px}" +
+    ".adm-acoes{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}" +
     ".adm-selo{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;margin-right:6px;background:#F1F4F8;color:#14263D}" +
     ".adm-selo.ok{background:#e3f4e8;color:#1d6b35}" +
     ".adm-selo.alerta{background:#fff1d6;color:#8a5a00}" +
@@ -30,7 +33,20 @@
     ".adm-campo textarea{min-height:110px;resize:vertical}" +
     ".adm-campo input:disabled,.adm-campo select:disabled{background:#F1F4F8;color:#5b6b7f}" +
     ".adm-ajuda{font-size:12px;color:#5b6b7f;margin-top:4px}" +
-    ".adm-botoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}";
+    ".adm-botoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}" +
+    ".adm-fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}" +
+    ".adm-slot{background:#F1F4F8;border-radius:10px;padding:10px}" +
+    ".adm-slot-titulo{font-weight:600;color:#14263D;margin-bottom:8px;font-size:14px}" +
+    ".adm-miniatura{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#dfe5ee;margin-bottom:8px}" +
+    ".adm-sem-foto{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:8px;background:#e6ebf2;color:#5b6b7f;font-size:14px;margin-bottom:8px}" +
+    ".adm-slot .botao{width:100%;margin-bottom:6px}" +
+    ".adm-liberar{background:#fff;border:1px solid #dfe5ee;border-left:4px solid #D4A84B;border-radius:10px;padding:14px;margin-top:6px}" +
+    ".adm-liberar p{margin:0 0 10px;font-size:14px;color:#44546a}" +
+    ".adm-check{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#14263D;margin-bottom:12px}" +
+    ".adm-check input{margin-top:3px;width:18px;height:18px;flex:none}" +
+    ".adm-msg{border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}" +
+    ".adm-msg.ok{background:#e3f4e8;color:#1d6b35}" +
+    ".adm-msg.ruim{background:#fde5e5;color:#9b1c1c}";
 
   var alvo = null;
   var dados = { imobiliarias: [], imoveis: [], fotosPorImovel: {} };
@@ -38,6 +54,11 @@
   var carregando = false;
   var salvando = false;
   var avisoLista = "";
+  var painel = null; // tela de fotos: { imovel, fotos, msg, ocupado, confirmando }
+
+  function db() {
+    return window.clienteSupabase;
+  }
 
   function injetarEstilos() {
     if (document.getElementById("adm-estilos")) return;
@@ -89,6 +110,31 @@
     return b;
   }
 
+  function estaNaVitrine(imovel) {
+    return imovel.status === "disponivel" && imovel.fotos_autorizadas === true;
+  }
+
+  function selosDoImovel(imovel, qtdFotos) {
+    var linha = criar("div", "adm-linha");
+    linha.appendChild(
+      selo(rotuloStatus(imovel.status), imovel.status === "disponivel" ? "ok" : "alerta")
+    );
+    linha.appendChild(selo(qtdFotos + " de 3 fotos", qtdFotos > 0 ? "" : "alerta"));
+    linha.appendChild(
+      selo(
+        imovel.fotos_autorizadas ? "Fotos liberadas" : "Fotos não liberadas",
+        imovel.fotos_autorizadas ? "ok" : "ruim"
+      )
+    );
+    var visivel = estaNaVitrine(imovel);
+    linha.appendChild(selo(visivel ? "Na vitrine" : "Fora da vitrine", visivel ? "ok" : "ruim"));
+    return linha;
+  }
+
+  /* ---------------------------------------------------------------
+     LISTA
+  --------------------------------------------------------------- */
+
   function cartaoImovel(imovel) {
     var item = criar("div", "adm-item");
     item.appendChild(criar("b", null, imovel.titulo || "(sem título)"));
@@ -99,21 +145,7 @@
       " · " + [imovel.bairro, imovel.cidade].filter(Boolean).join(", ");
     item.appendChild(linha1);
 
-    var qtdFotos = dados.fotosPorImovel[imovel.id] || 0;
-    var linha2 = criar("div", "adm-linha");
-    linha2.appendChild(
-      selo(rotuloStatus(imovel.status), imovel.status === "disponivel" ? "ok" : "alerta")
-    );
-    linha2.appendChild(selo(qtdFotos + " de 3 fotos", qtdFotos > 0 ? "" : "alerta"));
-    linha2.appendChild(
-      selo(
-        imovel.fotos_autorizadas ? "Fotos liberadas" : "Fotos não liberadas",
-        imovel.fotos_autorizadas ? "ok" : "ruim"
-      )
-    );
-    var naVitrine = imovel.status === "disponivel" && imovel.fotos_autorizadas;
-    linha2.appendChild(selo(naVitrine ? "Na vitrine" : "Fora da vitrine", naVitrine ? "ok" : "ruim"));
-    item.appendChild(linha2);
+    item.appendChild(selosDoImovel(imovel, dados.fotosPorImovel[imovel.id] || 0));
 
     var acoes = criar("div", "adm-acoes");
     acoes.appendChild(
@@ -121,11 +153,17 @@
         abrirFormulario(imovel);
       })
     );
+    acoes.appendChild(
+      botao("Fotos", "botao botao-secundario", function () {
+        abrirFotos(imovel);
+      })
+    );
     item.appendChild(acoes);
     return item;
   }
 
   function desenhar() {
+    painel = null;
     alvo.textContent = "";
 
     var imobs = dados.imobiliarias;
@@ -136,9 +174,7 @@
       avisoLista = "";
     }
 
-    var visiveis = imoveis.filter(function (i) {
-      return i.status === "disponivel" && i.fotos_autorizadas;
-    }).length;
+    var visiveis = imoveis.filter(estaNaVitrine).length;
 
     var topo = criar("div", "adm-topo");
     var select = criar("select", "adm-filtro");
@@ -204,6 +240,10 @@
     });
   }
 
+  /* ---------------------------------------------------------------
+     FORMULÁRIO (novo / editar)
+  --------------------------------------------------------------- */
+
   function campo(rotulo, elemento, ajuda) {
     var div = criar("div", "adm-campo");
     var label = criar("label", null, rotulo);
@@ -212,214 +252,4 @@
     label.setAttribute("for", id);
     div.appendChild(label);
     div.appendChild(elemento);
-    if (ajuda) div.appendChild(criar("div", "adm-ajuda", ajuda));
-    return div;
-  }
-
-  function opcoes(select, lista, valorAtual) {
-    lista.forEach(function (par) {
-      var op = criar("option", null, par[1]);
-      op.value = par[0];
-      select.appendChild(op);
-    });
-    if (valorAtual) select.value = valorAtual;
-  }
-
-  function abrirFormulario(imovel) {
-    var editando = !!imovel;
-    alvo.textContent = "";
-
-    if (!dados.imobiliarias.length) {
-      alvo.appendChild(criar("p", "adm-vazio", "Cadastre uma imobiliária antes de criar imóveis."));
-      alvo.appendChild(botao("Voltar à lista", "botao botao-secundario", desenhar));
-      return;
-    }
-
-    var form = criar("div", "adm-form");
-    form.appendChild(criar("h3", null, editando ? "Editar imóvel" : "Novo imóvel"));
-
-    var selImob = criar("select");
-    opcoes(
-      selImob,
-      dados.imobiliarias.map(function (im) {
-        return [im.id, im.nome];
-      }),
-      editando
-        ? imovel.imobiliaria_id
-        : filtroImobiliaria !== "todas"
-        ? filtroImobiliaria
-        : dados.imobiliarias[0].id
-    );
-    if (editando) selImob.disabled = true;
-    form.appendChild(
-      campo("Imobiliária", selImob, editando ? "A imobiliária não pode ser trocada depois de criado." : "")
-    );
-
-    var inTitulo = criar("input");
-    inTitulo.type = "text";
-    inTitulo.maxLength = 120;
-    inTitulo.value = editando ? imovel.titulo || "" : "";
-    form.appendChild(campo("Título", inTitulo));
-
-    var selNegocio = criar("select");
-    opcoes(selNegocio, [["venda", "Venda"], ["aluguel", "Aluguel"]], editando ? imovel.tipo_negocio : "venda");
-    form.appendChild(campo("Tipo de negócio", selNegocio));
-
-    var inPreco = criar("input");
-    inPreco.type = "number";
-    inPreco.min = "0";
-    inPreco.step = "0.01";
-    inPreco.inputMode = "decimal";
-    inPreco.value = editando && imovel.preco !== null ? imovel.preco : "";
-    form.appendChild(campo("Preço (R$)", inPreco, "Só números. Exemplo: 850000"));
-
-    var inBairro = criar("input");
-    inBairro.type = "text";
-    inBairro.maxLength = 80;
-    inBairro.value = editando ? imovel.bairro || "" : "";
-    form.appendChild(campo("Bairro", inBairro));
-
-    var inCidade = criar("input");
-    inCidade.type = "text";
-    inCidade.maxLength = 80;
-    inCidade.value = editando ? imovel.cidade || "" : "";
-    form.appendChild(campo("Cidade", inCidade));
-
-    var inDescricao = criar("textarea");
-    inDescricao.value = editando ? imovel.descricao || "" : "";
-    form.appendChild(campo("Descrição", inDescricao));
-
-    var selStatus = criar("select");
-    opcoes(
-      selStatus,
-      [["disponivel", "Disponível"], ["vendido", "Vendido"], ["oculto", "Oculto"]],
-      editando ? imovel.status : "disponivel"
-    );
-    form.appendChild(
-      campo(
-        "Status",
-        selStatus,
-        "Para aparecer na vitrine: status Disponível e fotos liberadas (isso vem na próxima parte)."
-      )
-    );
-
-    var erro = criar("div", "adm-erro");
-    erro.hidden = true;
-
-    var botoes = criar("div", "adm-botoes");
-    var salvar = botao("Salvar", "botao botao-principal", function () {
-      guardar();
-    });
-    var cancelar = botao("Cancelar", "botao botao-secundario", desenhar);
-    botoes.appendChild(salvar);
-    botoes.appendChild(cancelar);
-    form.appendChild(botoes);
-    form.appendChild(erro);
-    alvo.appendChild(form);
-    inTitulo.focus();
-
-    function mostrarErro(texto) {
-      erro.textContent = texto;
-      erro.hidden = false;
-    }
-
-    async function guardar() {
-      if (salvando) return;
-      erro.hidden = true;
-
-      var titulo = inTitulo.value.trim();
-      var preco = Number(String(inPreco.value).replace(",", "."));
-
-      if (!titulo) return mostrarErro("Escreva o título do imóvel.");
-      if (inPreco.value === "" || isNaN(preco) || preco < 0) {
-        return mostrarErro("Escreva um preço válido, só com números.");
-      }
-
-      var campos = {
-        titulo: titulo,
-        tipo_negocio: selNegocio.value,
-        preco: preco,
-        bairro: inBairro.value.trim() || null,
-        cidade: inCidade.value.trim() || null,
-        descricao: inDescricao.value.trim() || null,
-        status: selStatus.value
-      };
-
-      salvando = true;
-      salvar.disabled = true;
-      salvar.textContent = "Salvando...";
-      try {
-        var resposta;
-        if (editando) {
-          resposta = await window.clienteSupabase
-            .from("imoveis")
-            .update(campos)
-            .eq("id", imovel.id)
-            .select("id");
-        } else {
-          campos.imobiliaria_id = selImob.value;
-          resposta = await window.clienteSupabase
-            .from("imoveis")
-            .insert(campos)
-            .select("id");
-        }
-        if (resposta.error) throw resposta.error;
-        if (!resposta.data || !resposta.data.length) {
-          throw new Error("Nada foi salvo. Confira se você está logado como administrador.");
-        }
-        avisoLista = editando ? "Imóvel atualizado." : "Imóvel cadastrado.";
-        salvando = false;
-        await carregar();
-      } catch (e) {
-        console.error(e);
-        salvando = false;
-        salvar.disabled = false;
-        salvar.textContent = "Salvar";
-        mostrarErro("Não foi possível salvar: " + (e.message || "erro desconhecido"));
-      }
-    }
-  }
-
-  async function carregar() {
-    if (carregando) return;
-    carregando = true;
-    alvo.textContent = "Carregando...";
-    try {
-      var cliente = window.clienteSupabase;
-      var respostas = await Promise.all([
-        cliente.from("imobiliarias").select("id, nome, slug, ativo").order("nome"),
-        cliente
-          .from("imoveis")
-          .select("id, imobiliaria_id, titulo, tipo_negocio, preco, bairro, cidade, descricao, status, fotos_autorizadas, criado_em")
-          .order("criado_em", { ascending: false }),
-        cliente.from("imovel_fotos").select("imovel_id")
-      ]);
-
-      for (var k = 0; k < respostas.length; k++) {
-        if (respostas[k].error) throw respostas[k].error;
-      }
-
-      dados.imobiliarias = respostas[0].data || [];
-      dados.imoveis = respostas[1].data || [];
-      dados.fotosPorImovel = {};
-      (respostas[2].data || []).forEach(function (f) {
-        dados.fotosPorImovel[f.imovel_id] = (dados.fotosPorImovel[f.imovel_id] || 0) + 1;
-      });
-
-      desenhar();
-    } catch (erro) {
-      console.error(erro);
-      alvo.textContent = "Não foi possível carregar a lista. Tente atualizar a página.";
-    } finally {
-      carregando = false;
-    }
-  }
-
-  document.addEventListener("secao-aberta", function (evento) {
-    if (evento.detail !== "administrar") return;
-    alvo = document.getElementById("conteudo-administrar");
-    if (!alvo) return;
-    injetarEstilos();
-    carregar();
-  });
-})();
+    if (ajuda) div.appendChild(criar("div", "adm-ajuda",
