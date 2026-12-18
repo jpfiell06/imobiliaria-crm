@@ -1,5 +1,5 @@
 // Login do corretor com o Supabase.
-// Também guarda duas funções que o painel vai usar: exigirLogin e sair.
+// Também guarda duas funções que o painel usa: exigirLogin e sair.
 
 (function () {
   "use strict";
@@ -42,6 +42,14 @@
   function mostrarMensagem(texto, tipo) {
     elMsg.textContent = texto;
     elMsg.className = "modal-mensagem" + (tipo ? " " + tipo : "");
+  }
+
+  // Se já estiver logado, vai direto para o painel.
+  // Para sair, use o botão "Sair" dentro do painel.
+  if (supa) {
+    sessaoAtual().then(function (sessao) {
+      if (sessao) window.location.replace(PAGINA_PAINEL);
+    });
   }
 
   form.addEventListener("submit", async function (evento) {
