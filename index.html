@@ -3,62 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vitrine de Imóveis</title>
-  <meta name="description" content="Confira os imóveis disponíveis e demonstre seu interesse.">
+  <title>Bem-vindo | Vitrine de Imóveis</title>
+  <meta name="description" content="Encontre o imóvel ideal e fale com a imobiliária pelo WhatsApp.">
   <meta name="theme-color" content="#14263D">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .inicio-heroi {
+      background: var(--azul);
+      color: var(--branco);
+      text-align: center;
+      padding: 56px 0 64px;
+      border-bottom: 4px solid var(--dourado);
+    }
+    .inicio-heroi h1 {
+      margin: 0 0 12px;
+      font-size: 1.8rem;
+      line-height: 1.2;
+    }
+    .inicio-heroi p {
+      margin: 0 auto;
+      max-width: 520px;
+      font-size: 1.05rem;
+      opacity: 0.9;
+    }
+    .inicio-opcoes {
+      display: grid;
+      gap: 16px;
+      margin: -32px auto 40px;
+    }
+    .inicio-cartao {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--branco);
+      color: var(--texto);
+      text-decoration: none;
+      border-radius: var(--raio);
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(20, 38, 61, 0.12);
+      border-top: 4px solid var(--dourado);
+    }
+    .inicio-cartao h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--azul);
+    }
+    .inicio-cartao p {
+      margin: 0;
+      color: var(--texto-suave);
+      font-size: 0.95rem;
+    }
+    .inicio-cartao span {
+      margin-top: 8px;
+      font-weight: 700;
+      color: var(--azul);
+    }
+    .inicio-cartao:hover {
+      transform: translateY(-2px);
+    }
+    @media (min-width: 640px) {
+      .inicio-heroi h1 { font-size: 2.4rem; }
+      .inicio-opcoes { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  <script>
+    // Links antigos (index.html?i=...) seguem funcionando: vão para a vitrine.
+    if (new URLSearchParams(window.location.search).has("i")) {
+      window.location.replace("vitrine.html" + window.location.search);
+    }
+  </script>
 </head>
-<body class="pagina-vitrine">
+<body class="pagina-inicio">
 
-  <header class="topo">
-    <div class="container topo-conteudo">
-      <h1 id="nome-imobiliaria" class="topo-titulo">Vitrine de Imóveis</h1>
-      <a href="login.html" class="topo-link">Área do corretor</a>
+  <header class="inicio-heroi">
+    <div class="container">
+      <h1>Bem-vindo! Encontre o imóvel ideal</h1>
+      <p>Veja os imóveis disponíveis, escolha o que mais combina com você e fale direto com a imobiliária pelo WhatsApp.</p>
     </div>
   </header>
 
   <main class="container">
-    <section class="filtros" aria-label="Filtros de busca">
-      <input type="search" id="filtro-busca" placeholder="Buscar por bairro ou cidade" aria-label="Buscar por bairro ou cidade">
-      <select id="filtro-tipo" aria-label="Tipo de negócio">
-        <option value="">Venda e aluguel</option>
-        <option value="venda">Venda</option>
-        <option value="aluguel">Aluguel</option>
-      </select>
+    <section class="inicio-opcoes" aria-label="Escolha uma opção">
+      <a href="vitrine.html" class="inicio-cartao">
+        <h2>Vitrine de imóveis</h2>
+        <p>Confira fotos, preços e localização dos imóveis disponíveis.</p>
+        <span>Ver imóveis &rarr;</span>
+      </a>
+      <a href="login.html" class="inicio-cartao">
+        <h2>Área do corretor</h2>
+        <p>Acompanhe os contatos recebidos e o andamento de cada negociação.</p>
+        <span>Entrar &rarr;</span>
+      </a>
     </section>
-
-    <p id="mensagem-estado" class="mensagem-estado">Carregando imóveis...</p>
-
-    <section id="lista-imoveis" class="grade-imoveis" aria-live="polite"></section>
   </main>
-
-  <!-- Janela "Tenho interesse" -->
-  <dialog id="modal-interesse" class="modal">
-    <form id="form-interesse" class="modal-form">
-      <h2>Tenho interesse</h2>
-      <p id="modal-imovel-titulo" class="modal-subtitulo"></p>
-
-      <input type="hidden" id="interesse-imovel-id">
-
-      <label for="interesse-nome">Seu nome</label>
-      <input type="text" id="interesse-nome" required autocomplete="name">
-
-      <label for="interesse-whatsapp">Seu WhatsApp (com DDD)</label>
-      <input type="tel" id="interesse-whatsapp" required inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000">
-
-      <label class="modal-consentimento">
-        <input type="checkbox" id="interesse-consentimento" required>
-        Autorizo a imobiliária a entrar em contato comigo pelo WhatsApp sobre este imóvel.
-      </label>
-
-      <p id="interesse-mensagem" class="modal-mensagem" role="status"></p>
-
-      <div class="modal-botoes">
-        <button type="button" id="interesse-cancelar" class="botao botao-secundario">Cancelar</button>
-        <button type="submit" class="botao botao-principal">Enviar</button>
-      </div>
-    </form>
-  </dialog>
 
   <footer class="rodape">
     <div class="container">
@@ -69,8 +106,5 @@
   <script>
     document.getElementById("ano-atual").textContent = new Date().getFullYear();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
-  <script src="supabase.js"></script>
-  <script src="vitrine.js"></script>
 </body>
 </html>
