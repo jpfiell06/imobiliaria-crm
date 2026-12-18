@@ -8,6 +8,15 @@
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="style.css">
   <style>
+    @keyframes subir {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes linha-dourada {
+      from { width: 0; }
+      to { width: 64px; }
+    }
+
     .admin-boasvindas {
       background: var(--azul);
       color: var(--branco);
@@ -18,9 +27,25 @@
       margin: 0 0 6px;
       font-size: 1.5rem;
     }
+    .admin-boasvindas h2.entrou {
+      animation: subir 0.7s ease backwards;
+    }
+    .admin-boasvindas h2::after {
+      content: "";
+      display: block;
+      height: 3px;
+      width: 64px;
+      margin-top: 8px;
+      background: var(--dourado);
+      border-radius: 2px;
+    }
+    .admin-boasvindas h2.entrou::after {
+      animation: linha-dourada 0.9s ease 0.3s backwards;
+    }
     .admin-boasvindas p {
       margin: 0;
       opacity: 0.85;
+      animation: subir 0.7s ease 0.25s backwards;
     }
 
     .admin-menu {
@@ -43,7 +68,13 @@
       padding: 20px;
       box-shadow: 0 4px 16px rgba(20, 38, 61, 0.12);
       cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: subir 0.6s ease backwards;
     }
+    .admin-opcao:nth-child(1) { animation-delay: 0.35s; }
+    .admin-opcao:nth-child(2) { animation-delay: 0.5s; }
+    .admin-opcao:nth-child(3) { animation-delay: 0.65s; }
+    .admin-opcao:nth-child(4) { animation-delay: 0.8s; }
     .admin-opcao strong {
       font-size: 1.1rem;
       color: var(--azul);
@@ -53,7 +84,11 @@
       color: var(--texto-suave);
     }
     .admin-opcao:hover {
-      transform: translateY(-2px);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(20, 38, 61, 0.18);
+    }
+    .admin-opcao:active {
+      transform: scale(0.98);
     }
 
     .admin-secao {
@@ -62,7 +97,9 @@
       box-shadow: 0 2px 8px rgba(20, 38, 61, 0.08);
       padding: 16px;
       margin: 24px 0 32px;
+      animation: subir 0.4s ease;
     }
+    .admin-secao[hidden] { display: none; }
     .admin-secao h2 {
       margin: 0 0 12px;
       color: var(--azul);
@@ -74,6 +111,10 @@
     @media (min-width: 640px) {
       .admin-boasvindas h2 { font-size: 1.9rem; }
       .admin-menu { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
