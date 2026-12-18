@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipe | Administração</title>
+  <meta name="theme-color" content="#14263D">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-boasvindas {
+      background: var(--azul);
+      color: var(--branco);
+      padding: 32px 0 56px;
+      border-bottom: 4px solid var(--dourado);
+    }
+    .admin-boasvindas h2 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+    .admin-boasvindas p {
+      margin: 0;
+      opacity: 0.85;
+    }
+
+    .admin-menu {
+      display: grid;
+      gap: 14px;
+      margin: -28px auto 32px;
+    }
+    .admin-opcao {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      background: var(--branco);
+      color: var(--texto);
+      border: none;
+      border-top: 4px solid var(--dourado);
+      border-radius: var(--raio);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(20, 38, 61, 0.12);
+      cursor: pointer;
+    }
+    .admin-opcao strong {
+      font-size: 1.1rem;
+      color: var(--azul);
+    }
+    .admin-opcao span {
+      font-size: 0.9rem;
+      color: var(--texto-suave);
+    }
+    .admin-opcao:hover {
+      transform: translateY(-2px);
+    }
+
+    .admin-secao {
+      background: var(--branco);
+      border-radius: var(--raio);
+      box-shadow: 0 2px 8px rgba(20, 38, 61, 0.08);
+      padding: 16px;
+      margin: 24px 0 32px;
+    }
+    .admin-secao h2 {
+      margin: 0 0 12px;
+      color: var(--azul);
+    }
+    .admin-voltar {
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .admin-boasvindas h2 { font-size: 1.9rem; }
+      .admin-menu { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body class="pagina-admin">
+
+  <header class="topo">
+    <div class="container topo-conteudo">
+      <h1 class="topo-titulo">Painel da equipe</h1>
+    </div>
+  </header>
+
+  <section class="admin-boasvindas">
+    <div class="container">
+      <h2 id="admin-boasvindas">Carregando...</h2>
+      <p>O que você quer fazer hoje?</p>
+    </div>
+  </section>
+
+  <main class="container">
+
+    <!-- Menu principal -->
+    <section id="admin-menu" class="admin-menu" aria-label="Menu da equipe">
+      <button type="button" class="admin-opcao" data-secao="administrar">
+        <strong>Administrar tudo</strong>
+        <span>Imobiliárias, imóveis, fotos e liberação na vitrine.</span>
+      </button>
+      <button type="button" class="admin-opcao" data-secao="chat">
+        <strong>Chat de ADMs</strong>
+        <span>Conversa entre os três administradores.</span>
+      </button>
+      <button type="button" class="admin-opcao" data-secao="resultados">
+        <strong>Resultados</strong>
+        <span>Contatos, visitas marcadas, vendas e origem dos contatos.</span>
+      </button>
+      <button type="button" class="admin-opcao" data-secao="sair">
+        <strong>Sair</strong>
+        <span>Encerrar o acesso neste aparelho.</span>
+      </button>
+    </section>
+
+    <!-- Seções (cada uma será preenchida em um arquivo próprio) -->
+    <section id="secao-administrar" class="admin-secao" hidden>
+      <button type="button" class="botao botao-secundario admin-voltar" data-voltar>&larr; Voltar ao menu</button>
+      <h2>Administrar tudo</h2>
+      <div id="conteudo-administrar"><p>Em breve.</p></div>
+    </section>
+
+    <section id="secao-chat" class="admin-secao" hidden>
+      <button type="button" class="botao botao-secundario admin-voltar" data-voltar>&larr; Voltar ao menu</button>
+      <h2>Chat de ADMs</h2>
+      <div id="conteudo-chat"><p>Em breve.</p></div>
+    </section>
+
+    <section id="secao-resultados" class="admin-secao" hidden>
+      <button type="button" class="botao botao-secundario admin-voltar" data-voltar>&larr; Voltar ao menu</button>
+      <h2>Resultados</h2>
+      <div id="conteudo-resultados"><p>Em breve.</p></div>
+    </section>
+
+    <p id="admin-mensagem" class="mensagem-estado" hidden></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
